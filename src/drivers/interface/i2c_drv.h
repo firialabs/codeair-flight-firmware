@@ -6,6 +6,7 @@
 #include "queue.h"
 /* ST includes */
 #include "stm32fxxx.h"
+#include "autoconf.h"
 
 #define I2C_NO_INTERNAL_ADDRESS   0xFFFF
 

@@ -24,6 +24,7 @@
  * deck_spi.c - Deck-API SPI communication implementation
  */
 
+#include "platform.h"
 #include "deck.h"
 
 /*ST includes */
@@ -37,28 +38,13 @@
 #include "config.h"
 #include "nvicconf.h"
 
+//Firia Labs: pull SPI configuration from platform
+#ifndef CONFIG_PLATFORM_CODEAIR
 #define SPI                     SPI1
 #define SPI_CLK                 RCC_APB2Periph_SPI1
 #define SPI_CLK_INIT            RCC_APB2PeriphClockCmd
 #define SPI_IRQ_HANDLER         SPI1_IRQHandler
 #define SPI_IRQn                SPI1_IRQn
-
-#define SPI_DMA_IRQ_PRIO        (NVIC_HIGH_PRI)
-#define SPI_DMA                 DMA2
-#define SPI_DMA_CLK             RCC_AHB1Periph_DMA2
-#define SPI_DMA_CLK_INIT        RCC_AHB1PeriphClockCmd
-
-#define SPI_TX_DMA_STREAM       DMA2_Stream5
-#define SPI_TX_DMA_IRQ          DMA2_Stream5_IRQn
-#define SPI_TX_DMA_IRQHandler   DMA2_Stream5_IRQHandler
-#define SPI_TX_DMA_CHANNEL      DMA_Channel_3
-#define SPI_TX_DMA_FLAG_TCIF    DMA_FLAG_TCIF5
-
-#define SPI_RX_DMA_STREAM       DMA2_Stream0
-#define SPI_RX_DMA_IRQ          DMA2_Stream0_IRQn
-#define SPI_RX_DMA_IRQHandler   DMA2_Stream0_IRQHandler
-#define SPI_RX_DMA_CHANNEL      DMA_Channel_3
-#define SPI_RX_DMA_FLAG_TCIF    DMA_FLAG_TCIF0
 
 #define SPI_SCK_PIN             GPIO_Pin_5
 #define SPI_SCK_GPIO_PORT       GPIOA
@@ -77,6 +63,24 @@
 #define SPI_MOSI_GPIO_CLK       RCC_AHB1Periph_GPIOA
 #define SPI_MOSI_SOURCE         GPIO_PinSource7
 #define SPI_MOSI_AF             GPIO_AF_SPI1
+
+#define SPI_DMA_IRQ_PRIO        (NVIC_HIGH_PRI)
+#define SPI_DMA                 DMA2
+#define SPI_DMA_CLK             RCC_AHB1Periph_DMA2
+#define SPI_DMA_CLK_INIT        RCC_AHB1PeriphClockCmd
+
+#define SPI_TX_DMA_STREAM       DMA2_Stream5
+#define SPI_TX_DMA_IRQ          DMA2_Stream5_IRQn
+#define SPI_TX_DMA_IRQHandler   DMA2_Stream5_IRQHandler
+#define SPI_TX_DMA_CHANNEL      DMA_Channel_3
+#define SPI_TX_DMA_FLAG_TCIF    DMA_FLAG_TCIF5
+
+#define SPI_RX_DMA_STREAM       DMA2_Stream0
+#define SPI_RX_DMA_IRQ          DMA2_Stream0_IRQn
+#define SPI_RX_DMA_IRQHandler   DMA2_Stream0_IRQHandler
+#define SPI_RX_DMA_CHANNEL      DMA_Channel_3
+#define SPI_RX_DMA_FLAG_TCIF    DMA_FLAG_TCIF0
+#endif
 
 
 #define DUMMY_BYTE         0xA5

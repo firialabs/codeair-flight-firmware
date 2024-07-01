@@ -29,6 +29,7 @@
 #define DEBUG_MODULE "MTR-DRV"
 
 #include <stdbool.h>
+#include <math.h>
 
 /* ST includes */
 #include "stm32fxxx.h"
@@ -47,6 +48,7 @@
 #include "log.h"
 #include "param.h"
 
+//if you set these to something manually, motors may turn on at poweron. Keep at 0!
 static uint8_t motorSetEnable = 0;
 static uint16_t motorPowerSet[] = {0, 0, 0, 0}; // user-requested PWM signals (overrides)
 static uint32_t motor_ratios[] = {0, 0, 0, 0};  // actual PWM signals
@@ -59,9 +61,7 @@ static void motorsDshotDMASetup();
 static volatile uint32_t dmaWait;
 #endif
 
-void motorsPlayTone(uint16_t frequency, uint16_t duration_msec);
-void motorsPlayMelody(uint16_t *notes);
-void motorsBeep(int id, bool enable, uint16_t frequency, uint16_t ratio);
+void motorsPlayTone(float frequency, uint16_t duration_msec);
 
 #include "motors_def.c"
 
@@ -69,7 +69,7 @@ const MotorPerifDef** motorMap;  /* Current map configuration */
 
 const uint32_t MOTORS[] = { MOTOR_M1, MOTOR_M2, MOTOR_M3, MOTOR_M4 };
 
-const uint16_t testsound[NBR_OF_MOTORS] = {A4, A5, F5, D5 };
+const float testsound[NBR_OF_MOTORS] = {BF4, F5, G4, E5 };
 
 const MotorHealthTestDef brushedMotorHealthTestSettings = {
    .onPeriodMsec = HEALTH_BRUSHED_ON_PERIOD_MSEC,
@@ -243,6 +243,7 @@ void motorsInit(const MotorPerifDef** motorMapSelect)
       GPIO_WriteBit(motorMap[i]->gpioPowerswitchPort, motorMap[i]->gpioPowerswitchPin, 1);
     }
 
+#if 0 //todo: unneeded for codeair
     // Configure the GPIO for CF-BL ESC RST
     GPIO_StructInit(&GPIO_InitStructure);
     GPIO_InitStructure.GPIO_Mode = GPIO_Mode_OUT;
@@ -252,6 +253,7 @@ void motorsInit(const MotorPerifDef** motorMapSelect)
     GPIO_Init(GPIOC, &GPIO_InitStructure);
     // Hold reset for all CF-BL ESC:s by pulling low.
     GPIO_WriteBit(GPIOC, GPIO_Pin_15, Bit_RESET);
+#endif
 
     // Configure the GPIO for the timer output
     GPIO_StructInit(&GPIO_InitStructure);
@@ -296,9 +298,10 @@ void motorsInit(const MotorPerifDef** motorMapSelect)
 
   // Output zero power
   motorsStop();
+#if 0
   // Release reset for all CF-BL ESC:s after motor signal is activated
   GPIO_WriteBit(GPIOC, GPIO_Pin_15, Bit_SET);
-
+#endif
 }
 
 void motorsDeInit(const MotorPerifDef** motorMapSelect)
@@ -330,7 +333,7 @@ bool motorsTest(void)
     if (motorMap[i]->drvType == BRUSHED)
     {
 #ifdef ACTIVATE_STARTUP_SOUND
-      motorsBeep(MOTORS[i], true, testsound[i], (uint16_t)(MOTORS_TIM_BEEP_CLK_FREQ / A4)/ 20);
+      motorsBeep(MOTORS[i], true, testsound[i], (MOTORS_TIM_BEEP_CLK_FREQ / A4)/ 20);
       vTaskDelay(M2T(MOTORS_TEST_ON_TIME_MS));
       motorsBeep(MOTORS[i], false, 0, 0);
       vTaskDelay(M2T(MOTORS_TEST_DELAY_TIME_MS));
@@ -591,7 +594,7 @@ int motorsGetRatio(uint32_t id)
   return motor_ratios[id];
 }
 
-void motorsBeep(int id, bool enable, uint16_t frequency, uint16_t ratio)
+void motorsBeep(int id, bool enable, float frequency, float ratio)
 {
   TIM_TimeBaseInitTypeDef  TIM_TimeBaseStructure;
 
@@ -604,7 +607,8 @@ void motorsBeep(int id, bool enable, uint16_t frequency, uint16_t ratio)
     if (enable)
     {
       TIM_TimeBaseStructure.TIM_Prescaler = (5 - 1);
-      TIM_TimeBaseStructure.TIM_Period = (uint16_t)(MOTORS_TIM_BEEP_CLK_FREQ / frequency);
+      const uint16_t period = (uint16_t)(roundf(MOTORS_TIM_BEEP_CLK_FREQ / frequency));
+      TIM_TimeBaseStructure.TIM_Period = period;
     }
     else
     {
@@ -614,13 +618,13 @@ void motorsBeep(int id, bool enable, uint16_t frequency, uint16_t ratio)
 
     // Timer configuration
     TIM_TimeBaseInit(motorMap[id]->tim, &TIM_TimeBaseStructure);
-    motorMap[id]->setCompare(motorMap[id]->tim, ratio);
+    motorMap[id]->setCompare(motorMap[id]->tim, (uint32_t)(roundf(ratio)));
   }
 }
 
 
 // Play a tone with a given frequency and a specific duration in milliseconds (ms)
-void motorsPlayTone(uint16_t frequency, uint16_t duration_msec)
+void motorsPlayTone(float frequency, uint16_t duration_msec)
 {
   motorsBeep(MOTOR_M1, true, frequency, (uint16_t)(MOTORS_TIM_BEEP_CLK_FREQ / frequency)/ 20);
   motorsBeep(MOTOR_M2, true, frequency, (uint16_t)(MOTORS_TIM_BEEP_CLK_FREQ / frequency)/ 20);
@@ -631,21 +635,6 @@ void motorsPlayTone(uint16_t frequency, uint16_t duration_msec)
   motorsBeep(MOTOR_M2, false, frequency, 0);
   motorsBeep(MOTOR_M3, false, frequency, 0);
   motorsBeep(MOTOR_M4, false, frequency, 0);
-}
-
-// Plays a melody from a note array
-void motorsPlayMelody(uint16_t *notes)
-{
-  int i = 0;
-  uint16_t note;      // Note in hz
-  uint16_t duration;  // Duration in ms
-
-  do
-  {
-    note = notes[i++];
-    duration = notes[i++];
-    motorsPlayTone(note, duration);
-  } while (duration != 0);
 }
 
 const MotorHealthTestDef* motorsGetHealthTestSettings(uint32_t id)

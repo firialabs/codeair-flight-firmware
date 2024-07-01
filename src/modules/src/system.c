@@ -76,6 +76,7 @@
 #if CONFIG_ENABLE_CPX
   #include "cpxlink.h"
 #endif
+#include "nvm.h"
 
 /* Private variable */
 static bool selftestPassed;
@@ -134,6 +135,7 @@ void systemInit(void)
               *((int*)(MCU_ID_ADDRESS+8)), *((int*)(MCU_ID_ADDRESS+4)),
               *((int*)(MCU_ID_ADDRESS+0)), *((short*)(MCU_FLASH_SIZE_ADDRESS)));
 
+  nvm_init();
   configblockInit();
   storageInit();
   workerInit();
@@ -217,7 +219,7 @@ void systemTask(void *arg)
   proximityInit();
 #endif
 
-  systemRequestNRFVersion();
+  //systemRequestNRFVersion(); //todo: firia replace with ESP32 version
 
   //Test the modules
   DEBUG_PRINT("About to run tests in system.c.\n");

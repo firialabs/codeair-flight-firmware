@@ -25,114 +25,21 @@
  *
  */
 
+// Firia Labs: use macro
 // CF2.X connector M1, PA1, TIM2_CH2
-static const MotorPerifDef MOTORS_PA1_TIM2_CH2_BRUSHED =
-{
-    .drvType       = BRUSHED,
-    .gpioPerif     = RCC_AHB1Periph_GPIOA,
-    .gpioPort      = GPIOA,
-    .gpioPin       = GPIO_Pin_1,
-    .gpioPinSource = GPIO_PinSource1,
-    .gpioOType     = GPIO_OType_PP,
-    .gpioAF        = GPIO_AF_TIM2,
-    .timPerif      = RCC_APB1Periph_TIM2,
-    .tim           = TIM2,
-    .timPolarity   = TIM_OCPolarity_High,
-    .timDbgStop    = DBGMCU_TIM2_STOP,
-    .timPeriod     = MOTORS_PWM_PERIOD,
-    .timPrescaler  = MOTORS_PWM_PRESCALE,
-    .setCompare    = TIM_SetCompare2,
-    .getCompare    = TIM_GetCapture2,
-    .ocInit        = TIM_OC2Init,
-    .preloadConfig = TIM_OC2PreloadConfig,
-};
+static const MotorPerifDef MOTORS_PA1_TIM2_CH2_BRUSHED = BRUSHED_MOTOR_DEF(A, 1, 2, 2);
 
 // CF2.X connector M2, PB11, TIM2_CH4
-static const MotorPerifDef MOTORS_PB11_TIM2_CH4_BRUSHED =
-{
-    .drvType       = BRUSHED,
-    .gpioPerif     = RCC_AHB1Periph_GPIOB,
-    .gpioPort      = GPIOB,
-    .gpioPin       = GPIO_Pin_11,
-    .gpioPinSource = GPIO_PinSource11,
-    .gpioOType     = GPIO_OType_PP,
-    .gpioAF        = GPIO_AF_TIM2,
-    .timPerif      = RCC_APB1Periph_TIM2,
-    .tim           = TIM2,
-    .timPolarity   = TIM_OCPolarity_High,
-    .timDbgStop    = DBGMCU_TIM2_STOP,
-    .timPeriod     = MOTORS_PWM_PERIOD,
-    .timPrescaler  = MOTORS_PWM_PRESCALE,
-    .setCompare    = TIM_SetCompare4,
-    .getCompare    = TIM_GetCapture4,
-    .ocInit        = TIM_OC4Init,
-    .preloadConfig = TIM_OC4PreloadConfig,
-};
+static const MotorPerifDef MOTORS_PB11_TIM2_CH4_BRUSHED = BRUSHED_MOTOR_DEF(B, 11, 2, 4);
 
 // CF2.X connector M3, PA15, TIM2_CH1
-static const MotorPerifDef MOTORS_PA15_TIM2_CH1_BRUSHED =
-{
-    .drvType       = BRUSHED,
-    .gpioPerif     = RCC_AHB1Periph_GPIOA,
-    .gpioPort      = GPIOA,
-    .gpioPin       = GPIO_Pin_15,
-    .gpioPinSource = GPIO_PinSource15,
-    .gpioOType     = GPIO_OType_PP,
-    .gpioAF        = GPIO_AF_TIM2,
-    .timPerif      = RCC_APB1Periph_TIM2,
-    .tim           = TIM2,
-    .timPolarity   = TIM_OCPolarity_High,
-    .timDbgStop    = DBGMCU_TIM2_STOP,
-    .timPeriod     = MOTORS_PWM_PERIOD,
-    .timPrescaler  = MOTORS_PWM_PRESCALE,
-    .setCompare    = TIM_SetCompare1,
-    .getCompare    = TIM_GetCapture1,
-    .ocInit        = TIM_OC1Init,
-    .preloadConfig = TIM_OC1PreloadConfig,
-};
+static const MotorPerifDef MOTORS_PA15_TIM2_CH1_BRUSHED = BRUSHED_MOTOR_DEF(A, 15, 2, 1);
 
 // CF2.X connector M4, PB9, TIM4_CH4
-static const MotorPerifDef MOTORS_PB9_TIM4_CH4_BRUSHED =
-{
-    .drvType       = BRUSHED,
-    .gpioPerif     = RCC_AHB1Periph_GPIOB,
-    .gpioPort      = GPIOB,
-    .gpioPin       = GPIO_Pin_9,
-    .gpioPinSource = GPIO_PinSource9,
-    .gpioOType     = GPIO_OType_PP,
-    .gpioAF        = GPIO_AF_TIM4,
-    .timPerif      = RCC_APB1Periph_TIM4,
-    .tim           = TIM4,
-    .timPolarity   = TIM_OCPolarity_High,
-    .timDbgStop    = DBGMCU_TIM4_STOP,
-    .timPeriod     = MOTORS_PWM_PERIOD,
-    .timPrescaler  = MOTORS_PWM_PRESCALE,
-    .setCompare    = TIM_SetCompare4,
-    .getCompare    = TIM_GetCapture4,
-    .ocInit        = TIM_OC4Init,
-    .preloadConfig = TIM_OC4PreloadConfig,
-};
+static const MotorPerifDef MOTORS_PB9_TIM4_CH4_BRUSHED = BRUSHED_MOTOR_DEF(B, 9, 4, 4);
+
 // Bolt 1.1 M4, PB10, TIM2_CH3, Brushed config
-static const MotorPerifDef MOTORS_PB10_TIM2_CH3_BRUSHED =
-{
-    .drvType       = BRUSHED,
-    .gpioPerif     = RCC_AHB1Periph_GPIOB,
-    .gpioPort      = GPIOB,
-    .gpioPin       = GPIO_Pin_10,
-    .gpioPinSource = GPIO_PinSource10,
-    .gpioOType     = GPIO_OType_PP,
-    .gpioAF        = GPIO_AF_TIM2,
-    .timPerif      = RCC_APB1Periph_TIM2,
-    .tim           = TIM2,
-    .timPolarity   = TIM_OCPolarity_High,
-    .timDbgStop    = DBGMCU_TIM2_STOP,
-    .timPeriod     = MOTORS_PWM_PERIOD,
-    .timPrescaler  = MOTORS_PWM_PRESCALE,
-    .setCompare    = TIM_SetCompare3,
-    .getCompare    = TIM_GetCapture3,
-    .ocInit        = TIM_OC3Init,
-    .preloadConfig = TIM_OC3PreloadConfig,
-};
+static const MotorPerifDef MOTORS_PB10_TIM2_CH3_BRUSHED = BRUSHED_MOTOR_DEF(B, 10, 2, 3);
 
 // CF2.X connector M1, PA1, TIM2_CH2, Brushless config, inversed
 static const MotorPerifDef MOTORS_PA1_TIM2_CH2_BRUSHLESS_INV_PP =

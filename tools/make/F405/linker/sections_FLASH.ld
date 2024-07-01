@@ -27,6 +27,15 @@ SECTIONS
 	. = ALIGN(4);
     } >FLASH
 
+    .nonvolatile_data 0x8008000 (NOLOAD):
+    {
+        . = ALIGN(4);
+        _start_nonvolatile_data = .;
+        KEEP(*(.nonvolatile_data))
+        KEEP(*(.nonvolatile_data*))
+        _end_nonvolatile_data = .;
+    } >FLASH
+
 
     /* the program code is stored in the .text section, which goes to Flash */
     .text :

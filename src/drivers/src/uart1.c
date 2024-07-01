@@ -43,6 +43,8 @@
 #include "nvicconf.h"
 #include "static_mem.h"
 
+#include "uart1.h"
+
 /** This uart is conflicting with SPI2 DMA used in sensors_bmi088_spi_bmp3xx.c
  *  which is used in CF-Bolt. So for other products this can be enabled.
  */
@@ -121,25 +123,27 @@ void uart1InitWithParity(const uint32_t baudrate, const uart1Parity_t parity)
   NVIC_InitTypeDef NVIC_InitStructure;
 
   /* Enable GPIO and USART clock */
-  RCC_AHB1PeriphClockCmd(UART1_GPIO_PERIF, ENABLE);
+  //Firia Labs: allow different tx/rx ports for UARTs
+  RCC_AHB1PeriphClockCmd(UART1_GPIO_RX_PERIF, ENABLE);
+  RCC_AHB1PeriphClockCmd(UART1_GPIO_TX_PERIF, ENABLE);
   ENABLE_UART1_RCC(UART1_PERIF, ENABLE);
 
   /* Configure USART Rx as input floating */
   GPIO_InitStructure.GPIO_Pin   = UART1_GPIO_RX_PIN;
   GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_AF;
   GPIO_InitStructure.GPIO_PuPd = GPIO_PuPd_UP;
-  GPIO_Init(UART1_GPIO_PORT, &GPIO_InitStructure);
+  GPIO_Init(UART1_GPIO_RX_PORT, &GPIO_InitStructure);
 
   /* Configure USART Tx as alternate function */
   GPIO_InitStructure.GPIO_Pin   = UART1_GPIO_TX_PIN;
   GPIO_InitStructure.GPIO_Speed = GPIO_Speed_25MHz;
   GPIO_InitStructure.GPIO_OType = GPIO_OType_PP;
   GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_AF;
-  GPIO_Init(UART1_GPIO_PORT, &GPIO_InitStructure);
+  GPIO_Init(UART1_GPIO_TX_PORT, &GPIO_InitStructure);
 
   //Map uart to alternate functions
-  GPIO_PinAFConfig(UART1_GPIO_PORT, UART1_GPIO_AF_TX_PIN, UART1_GPIO_AF_TX);
-  GPIO_PinAFConfig(UART1_GPIO_PORT, UART1_GPIO_AF_RX_PIN, UART1_GPIO_AF_RX);
+  GPIO_PinAFConfig(UART1_GPIO_TX_PORT, UART1_GPIO_AF_TX_PIN, UART1_GPIO_AF);
+  GPIO_PinAFConfig(UART1_GPIO_RX_PORT, UART1_GPIO_AF_RX_PIN, UART1_GPIO_AF);
 
   USART_InitStructure.USART_BaudRate            = baudrate;
   USART_InitStructure.USART_Mode                = USART_Mode_Rx | USART_Mode_Tx;
@@ -298,7 +302,7 @@ void __attribute__((used)) DMA1_Stream3_IRQHandler(void)
 }
 #endif
 
-void __attribute__((used)) USART3_IRQHandler(void)
+void __attribute__((used)) UART1_IRQHANDLER(void)
 {
   if (USART_GetITStatus(UART1_TYPE, USART_IT_RXNE))
   {

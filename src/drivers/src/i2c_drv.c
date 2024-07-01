@@ -48,8 +48,8 @@
 #include "config.h"
 #include "nvicconf.h"
 #include "sleepus.h"
+#include "platform.h"
 
-#include "autoconf.h"
 
 //DEBUG
 #ifdef I2CDRV_DEBUG_LOG_EVENTS
@@ -123,29 +123,31 @@ static void i2cdrvErrorIsrHandler(I2cDrv* i2c);
  */
 static void i2cdrvDmaIsrHandler(I2cDrv* i2c);
 
-// Cost definitions of busses
+// Const definitions of busses
+// Firia Labs: using defines from platform files instead of insisting
+// that pinout and peripheral never change
 static const I2cDef sensorBusDef =
 {
-  .i2cPort            = I2C3,
-  .i2cPerif           = RCC_APB1Periph_I2C3,
-  .i2cEVIRQn          = I2C3_EV_IRQn,
-  .i2cERIRQn          = I2C3_ER_IRQn,
+  .i2cPort            = SENSORS_I2C_PORT,
+  .i2cPerif           = SENSORS_I2C_PERIPH,
+  .i2cEVIRQn          = SENSORS_I2C_EV_IRQ,
+  .i2cERIRQn          = SENSORS_I2C_ER_IRQ,
   .i2cClockSpeed      = I2C_DEFAULT_SENSORS_CLOCK_SPEED,
-  .gpioSCLPerif       = RCC_AHB1Periph_GPIOA,
-  .gpioSCLPort        = GPIOA,
-  .gpioSCLPin         = GPIO_Pin_8,
-  .gpioSCLPinSource   = GPIO_PinSource8,
-  .gpioSDAPerif       = RCC_AHB1Periph_GPIOC,
-  .gpioSDAPort        = GPIOC,
-  .gpioSDAPin         = GPIO_Pin_9,
-  .gpioSDAPinSource   = GPIO_PinSource9,
-  .gpioAF             = GPIO_AF_I2C3,
-  .dmaPerif           = RCC_AHB1Periph_DMA1,
-  .dmaChannel         = DMA_Channel_3,
-  .dmaRxStream        = DMA1_Stream2,
-  .dmaRxIRQ           = DMA1_Stream2_IRQn,
-  .dmaRxTCFlag        = DMA_FLAG_TCIF2,
-  .dmaRxTEFlag        = DMA_FLAG_TEIF2,
+  .gpioSCLPerif       = SENSORS_I2C_SCL_PERIF,
+  .gpioSCLPort        = SENSORS_I2C_SCL_PORT,
+  .gpioSCLPin         = SENSORS_I2C_SCL_PIN,
+  .gpioSCLPinSource   = SENSORS_I2C_SCL_PIN_SOURCE,
+  .gpioSDAPerif       = SENSORS_I2C_SDA_PERIF,
+  .gpioSDAPort        = SENSORS_I2C_SDA_PORT,
+  .gpioSDAPin         = SENSORS_I2C_SDA_PIN,
+  .gpioSDAPinSource   = SENSORS_I2C_SDA_PIN_SOURCE,
+  .gpioAF             = SENSORS_I2C_AF,
+  .dmaPerif           = SENSORS_I2C_DMA_PERIPH,
+  .dmaChannel         = SENSORS_I2C_DMA_CHANNEL,
+  .dmaRxStream        = SENSORS_I2C_DMA_STREAM,
+  .dmaRxIRQ           = SENSORS_I2C_DMA_IRQ,
+  .dmaRxTCFlag        = SENSORS_I2C_DMA_TC_FLAG,
+  .dmaRxTEFlag        = SENSORS_I2C_DMA_TE_FLAG,
 };
 
 I2cDrv sensorsBus =
@@ -155,32 +157,32 @@ I2cDrv sensorsBus =
 
 static const I2cDef deckBusDef =
 {
-  .i2cPort            = I2C1,
-  .i2cPerif           = RCC_APB1Periph_I2C1,
-  .i2cEVIRQn          = I2C1_EV_IRQn,
-  .i2cERIRQn          = I2C1_ER_IRQn,
+  .i2cPort            = DECK_I2C_PORT,
+  .i2cPerif           = DECK_I2C_PERIPH,
+  .i2cEVIRQn          = DECK_I2C_EV_IRQ,
+  .i2cERIRQn          = DECK_I2C_ER_IRQ,
   .i2cClockSpeed      = I2C_DEFAULT_DECK_CLOCK_SPEED,
-  .gpioSCLPerif       = RCC_AHB1Periph_GPIOB,
-  .gpioSCLPort        = GPIOB,
-  .gpioSCLPin         = GPIO_Pin_6,
-  .gpioSCLPinSource   = GPIO_PinSource6,
-  .gpioSDAPerif       = RCC_AHB1Periph_GPIOB,
-  .gpioSDAPort        = GPIOB,
-  .gpioSDAPin         = GPIO_Pin_7,
-  .gpioSDAPinSource   = GPIO_PinSource7,
-  .gpioAF             = GPIO_AF_I2C1,
-  .dmaPerif           = RCC_AHB1Periph_DMA1,
-  .dmaChannel         = DMA_Channel_1,
+  .gpioSCLPerif       = DECK_I2C_SCL_PERIF,
+  .gpioSCLPort        = DECK_SCL_PORT,
+  .gpioSCLPin         = DECK_SCL_PIN,
+  .gpioSCLPinSource   = DECK_I2C_SCL_PIN_SOURCE,
+  .gpioSDAPerif       = DECK_I2C_SDA_PERIF,
+  .gpioSDAPort        = DECK_SDA_PORT,
+  .gpioSDAPin         = DECK_SDA_PIN,
+  .gpioSDAPinSource   = DECK_I2C_SDA_PIN_SOURCE,
+  .gpioAF             = DECK_I2C_AF,
+  .dmaPerif           = DECK_I2C_DMA_PERIPH,
+  .dmaChannel         = DECK_I2C_DMA_CHANNEL,
 #ifdef CONFIG_DECK_USD_USE_ALT_PINS_AND_SPI
   .dmaRxStream        = DMA1_Stream5,
   .dmaRxIRQ           = DMA1_Stream5_IRQn,
   .dmaRxTCFlag        = DMA_FLAG_TCIF5,
   .dmaRxTEFlag        = DMA_FLAG_TEIF5,
 #else
-  .dmaRxStream        = DMA1_Stream0,
-  .dmaRxIRQ           = DMA1_Stream0_IRQn,
-  .dmaRxTCFlag        = DMA_FLAG_TCIF0,
-  .dmaRxTEFlag        = DMA_FLAG_TEIF0,
+  .dmaRxStream        = DECK_I2C_DMA_STREAM,
+  .dmaRxIRQ           = DECK_I2C_DMA_IRQ,
+  .dmaRxTCFlag        = DECK_I2C_DMA_TC_FLAG,
+  .dmaRxTEFlag        = DECK_I2C_DMA_TE_FLAG,
 #endif
 };
 
@@ -640,36 +642,36 @@ static void i2cdrvDmaIsrHandler(I2cDrv* i2c)
 }
 
 
-void __attribute__((used)) I2C1_ER_IRQHandler(void)
+void __attribute__((used)) DECK_I2C_ER_IRQ_HANDLER(void)
 {
   i2cdrvErrorIsrHandler(&deckBus);
 }
 
-void __attribute__((used)) I2C1_EV_IRQHandler(void)
+void __attribute__((used)) DECK_I2C_EV_IRQ_HANDLER(void)
 {
   i2cdrvEventIsrHandler(&deckBus);
 }
 
 #ifdef CONFIG_DECK_USD_USE_ALT_PINS_AND_SPI
-void __attribute__((used)) DMA1_Stream5_IRQHandler(void)
+void __attribute__((used)) DECK_I2C_DMA_IRQ_HANDLER(void)
 #else
-void __attribute__((used)) DMA1_Stream0_IRQHandler(void)
+void __attribute__((used)) DECK_I2C_DMA_IRQ_HANDLER(void)
 #endif
 {
   i2cdrvDmaIsrHandler(&deckBus);
 }
 
-void __attribute__((used)) I2C3_ER_IRQHandler(void)
+void __attribute__((used)) SENSORS_I2C_ER_IRQ_HANDLER(void)
 {
   i2cdrvErrorIsrHandler(&sensorsBus);
 }
 
-void __attribute__((used)) I2C3_EV_IRQHandler(void)
+void __attribute__((used)) SENSORS_I2C_EV_IRQ_HANDLER(void)
 {
   i2cdrvEventIsrHandler(&sensorsBus);
 }
 
-void __attribute__((used)) DMA1_Stream2_IRQHandler(void)
+void __attribute__((used)) SENSORS_I2C_DMA_IRQ_HANDLER(void)
 {
   i2cdrvDmaIsrHandler(&sensorsBus);
 }

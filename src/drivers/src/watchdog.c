@@ -72,5 +72,5 @@ void watchdogInit(void)
   IWDG_SetReload(188);
 
   watchdogReset();
-  IWDG_Enable();
+  //todo todo todo re-enable: IWDG_Enable();
 }

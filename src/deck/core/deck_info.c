@@ -88,7 +88,7 @@ DeckInfo * deckInfo(int i)
 // Dummy driver for decks that do not have a driver implemented
 static const DeckDriver dummyDriver;
 
-#ifndef CONFIG_DEBUG_DECK_IGNORE_OWS
+#ifndef CONFIG_DEBUG_DECK_IGNORE_OW
 static const DeckDriver * findDriver(DeckInfo *deck)
 {
   char name[30];
@@ -133,7 +133,7 @@ void printDeckInfo(DeckInfo *info)
   }
 }
 
-#ifndef CONFIG_DEBUG_DECK_IGNORE_OWS
+#ifndef CONFIG_DEBUG_DECK_IGNORE_OW
 static bool infoDecode(DeckInfo * info)
 {
   uint8_t crcHeader;
@@ -185,7 +185,7 @@ static void enumerateDecks(void)
     nDecks = 0;
   }
 
-#ifndef CONFIG_DEBUG_DECK_IGNORE_OWS
+#ifndef CONFIG_DEBUG_DECK_IGNORE_OW
   for (int i = 0; i < nDecks; i++)
   {
     DECK_INFO_DBG_PRINT("Enumerating deck %i\n", i);

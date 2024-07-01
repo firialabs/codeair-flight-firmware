@@ -1,12 +1,13 @@
 obj-y += cfassert.o
 obj-y += clockCorrectionEngine.o
-obj-y += configblockeeprom.o
+#obj-y += configblockeeprom.o
+obj-y += configblocknvs.o
 obj-y += cpuid.o
 obj-y += crc32.o
 obj-y += debug.o
 obj-y += eprintf.o
 obj-y += buf2buf.o
-
+obj-y += nvm.o
 obj-y += filter.o
 obj-y += FreeRTOS-openocd.o
 
@@ -19,7 +20,6 @@ obj-y += statsCnt.o
 obj-y += kve/
 obj-y += lighthouse/
 obj-y += tdoa/
-
 
 ### Implementations for abort(), malloc() and free(), needed to interact with apps written in C++
 obj-y += abort.o

@@ -46,23 +46,24 @@
  */
 
 // Type used to identify a pin in the deck API.
-// id is used as an index in the deckGPIOMapping array
-typedef struct {uint8_t id;} deckPin_t;
-
-extern const deckPin_t DECK_GPIO_RX1;
-extern const deckPin_t DECK_GPIO_TX1;
-extern const deckPin_t DECK_GPIO_SDA;
-extern const deckPin_t DECK_GPIO_SCL;
-extern const deckPin_t DECK_GPIO_IO1;
-extern const deckPin_t DECK_GPIO_IO2;
-extern const deckPin_t DECK_GPIO_IO3;
-extern const deckPin_t DECK_GPIO_IO4;
-extern const deckPin_t DECK_GPIO_TX2;
-extern const deckPin_t DECK_GPIO_RX2;
-extern const deckPin_t DECK_GPIO_SCK;
-extern const deckPin_t DECK_GPIO_MISO;
-extern const deckPin_t DECK_GPIO_MOSI;
-
+// used as an index in the deckGPIOMapping array
+typedef enum deckPin_e
+{
+    DECK_GPIO_RX1 = 0,
+    DECK_GPIO_TX1 = 1,
+    DECK_GPIO_SDA = 2,
+    DECK_GPIO_SCL = 3,
+    DECK_GPIO_IO1 = 4,
+    DECK_GPIO_IO2 = 5,
+    DECK_GPIO_IO3 = 6,
+    DECK_GPIO_IO4 = 7,
+    DECK_GPIO_TX2 = 8,
+    DECK_GPIO_RX2 = 9,
+    DECK_GPIO_SCK = 10,
+    DECK_GPIO_MISO = 11,
+    DECK_GPIO_MOSI = 12,
+    DEC_GPIO_COUNT = 13
+} deckPin_t;
 
 typedef const struct {
   uint32_t periph;

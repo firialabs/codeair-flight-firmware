@@ -103,7 +103,7 @@ void uartslkDmaInit(void)
 {
   NVIC_InitTypeDef NVIC_InitStructure;
 
-  RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_DMA2, ENABLE);
+  RCC_AHB1PeriphClockCmd(UARTSLK_DMA_TYPE, ENABLE);
 
   // USART TX DMA Channel Config
   DMA_InitStructureShareTX.DMA_PeripheralBaseAddr = (uint32_t)&UARTSLK_TYPE->DR;
@@ -233,7 +233,7 @@ void uartslkInit(void)
   EXTI_Init(&extiInit);
   EXTI_ClearITPendingBit(UARTSLK_TXEN_EXTI);
 
-  NVIC_EnableIRQ(EXTI4_IRQn);
+  NVIC_EnableIRQ(UARTSLK_TXEN_EXTI_IRQ);
 
   //Enable UART
   USART_Cmd(UARTSLK_TYPE, ENABLE);
@@ -617,17 +617,17 @@ void uartslkTxenFlowctrlIsr()
   }
 }
 
-void __attribute__((used)) EXTI4_Callback(void)
+void __attribute__((used)) UARTSLK_TXEN_EXTI_CALLBACK(void)
 {
   uartslkTxenFlowctrlIsr();
 }
 
-void __attribute__((used)) USART6_IRQHandler(void)
+void __attribute__((used)) UARTSLK_IRQHANDLER(void)
 {
   uartslkIsr();
 }
 
-void __attribute__((used)) DMA2_Stream7_IRQHandler(void)
+void __attribute__((used)) UARTSLK_DMA_TX_IRQ_HANDLER(void)
 {
   uartslkDmaTXIsr();
 }

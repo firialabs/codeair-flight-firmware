@@ -7,7 +7,6 @@ You can use, copy and distribute this file freely, but without any waranty.
 */
 
 /* Memory Spaces Definitions */
-
 MEMORY
 {
   RAM (xrw) : ORIGIN = 0x20000000, LENGTH = 128K

@@ -31,6 +31,35 @@
     #pragma GCC error "Do not include this file directly, include platform_defaults.h instead."
 #endif
 
+//Sensors I2C Configuration
+#define SENSORS_I2C_PORT I2C3
+#define SENSORS_I2C_SCL_PORT GPIOA
+#define SENSORS_I2C_SCL_PIN GPIO_Pin_8
+#define SENSORS_I2C_SCL_PIN_SOURCE GPIO_PinSource8
+#define SENSORS_I2C_SCL_PERIF RCC_AHB1Periph_GPIOA
+#define SENSORS_I2C_SDA_PORT GPIOC
+#define SENSORS_I2C_SDA_PIN GPIO_Pin_9
+#define SENSORS_I2C_SDA_PIN_SOURCE GPIO_PinSource9
+#define SENSORS_I2C_SDA_PERIF RCC_AHB1Periph_GPIOC
+#define SENSORS_I2C_PERIPH RCC_APB1Periph_I2C3
+#define SENSORS_I2C_EV_IRQ I2C3_EV_IRQn
+#define SENSORS_I2C_ER_IRQ I2C3_ER_IRQn
+#define SENSORS_I2C_AF GPIO_AF_I2C3
+
+#define DECK_I2C_PORT I2C1
+#define DECK_I2C_PERIPH RCC_APB1Periph_I2C1
+#define DECK_I2C_EV_IRQ I2C1_EV_IRQn
+#define DECK_I2C_ER_IRQ I2C1_ER_IRQn
+#define DECK_SCL_PORT GPIOB
+#define DECK_SCL_PIN GPIO_Pin_6
+#define DECK_I2C_SCL_PERIF RCC_AHB1Periph_GPIOB
+#define DECK_I2C_SCL_PIN_SOURCE GPIO_PinSource6
+#define DECK_SDA_PORT GPIOB
+#define DECK_SDA_PIN GPIO_Pin_7
+#define DECK_I2C_SDA_PERIF RCC_AHB1Periph_GPIOB
+#define DECK_I2C_SDA_PIN_SOURCE GPIO_PinSource7
+#define DECK_I2C_AF GPIO_AF_I2C1
+
 // Defines for default values in the cf2 platform
 
 // Default values for battery limits

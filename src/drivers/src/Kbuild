@@ -25,3 +25,5 @@ obj-y += vl53l0x.o
 obj-y += vl53l1x.o
 obj-y += watchdog.o
 obj-y += ws2812_cf2.o
+#Firia Labs: adding hmc back into the mix
+obj-y += hmc5883l.o

@@ -30,28 +30,32 @@
 #include "motors.h"
 
 #include "autoconf.h"
+#include "platform_defaults.h"
 
 #define PLATFORM_DEVICE_TYPE_STRING_MAX_LEN (32 + 1)
 #define PLATFORM_DEVICE_TYPE_MAX_LEN (4 + 1)
 
 typedef enum {
-  #ifdef CONFIG_SENSORS_BMI088_BMP3XX
-  SensorImplementation_bmi088_bmp3xx,
-  #endif
+#ifdef CONFIG_SENSORS_BMI088_BMP3XX
+    SensorImplementation_bmi088_bmp3xx,
+#endif
+#ifdef CONFIG_SENSORS_CODEAIR
+    SensorImplementation_CodeAIR,
+#endif
 
-  #ifdef CONFIG_SENSORS_BMI088_SPI
-  SensorImplementation_bmi088_spi_bmp3xx,
-  #endif
+#ifdef CONFIG_SENSORS_BMI088_SPI
+    SensorImplementation_bmi088_spi_bmp3xx,
+#endif
 
-  #ifdef CONFIG_SENSORS_MPU9250_LPS25H
-  SensorImplementation_mpu9250_lps25h,
-  #endif
+#ifdef CONFIG_SENSORS_MPU9250_LPS25H
+    SensorImplementation_mpu9250_lps25h,
+#endif
 
-  #ifdef CONFIG_SENSORS_BOSCH
-  SensorImplementation_bosch,
-  #endif
+#ifdef CONFIG_SENSORS_BOSCH
+    SensorImplementation_bosch,
+#endif
 
-  SensorImplementation_COUNT,
+    SensorImplementation_COUNT,
 } SensorImplementation_t;
 
 typedef struct {

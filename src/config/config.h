@@ -67,6 +67,7 @@
 #define ADC_TASK_PRI            3
 #define FLOW_TASK_PRI           3
 #define MULTIRANGER_TASK_PRI    3
+#define CODEAIRRANGER_TASK_PRI    3
 #define SYSTEM_TASK_PRI         2
 #define CRTP_TX_TASK_PRI        2
 #define CRTP_RX_TASK_PRI        2
@@ -136,6 +137,7 @@
 #define PCA9685_TASK_NAME       "PCA9685"
 #define CMD_HIGH_LEVEL_TASK_NAME "CMDHL"
 #define MULTIRANGER_TASK_NAME   "MR"
+#define CODEAIRRANGER_TASK_NAME   "CAR"
 #define BQ_OSD_TASK_NAME        "BQ_OSDTASK"
 #define GTGPS_DECK_TASK_NAME    "GTGPS"
 #define LIGHTHOUSE_TASK_NAME    "LH"
@@ -188,6 +190,7 @@
 #define PCA9685_TASK_STACKSIZE        (2 * configMINIMAL_STACK_SIZE)
 #define CMD_HIGH_LEVEL_TASK_STACKSIZE (2 * configMINIMAL_STACK_SIZE)
 #define MULTIRANGER_TASK_STACKSIZE    (2 * configMINIMAL_STACK_SIZE)
+#define CODEAIRRANGER_TASK_STACKSIZE    (2 * configMINIMAL_STACK_SIZE)
 #define ACTIVEMARKER_TASK_STACKSIZE   configMINIMAL_STACK_SIZE
 #define AI_DECK_TASK_STACKSIZE        configMINIMAL_STACK_SIZE
 #define UART2_TASK_STACKSIZE          configMINIMAL_STACK_SIZE
@@ -268,5 +271,45 @@
 #if defined(UART_OUTPUT_TRACE_DATA) && defined(T_LAUNCH_ACC)
 #  error "UART_OUTPUT_TRACE_DATA and T_LAUNCH_ACC doesn't work at the same time yet due to dma sharing..."
 #endif
+
+/* Internal format of the config block */
+#define MAGIC 0x43427830
+#define VERSION 1
+#define HEADER_SIZE_BYTES 5 // magic + version
+#define OVERHEAD_SIZE_BYTES (HEADER_SIZE_BYTES + 1) // + cksum
+
+// Old versions
+struct configblock_v0_s {
+    /* header */
+    uint32_t magic;
+    uint8_t  version;
+    /* Content */
+    uint8_t radioChannel;
+    uint8_t radioSpeed;
+    float calibPitch;
+    float calibRoll;
+    /* Simple modulo 256 checksum */
+    uint8_t cksum;
+} __attribute__((__packed__));
+
+// Current version
+struct configblock_v1_s {
+    /* header */
+    uint32_t magic;
+    uint8_t  version;
+    /* Content */
+    uint8_t radioChannel;
+    uint8_t radioSpeed;
+    float calibPitch;
+    float calibRoll;
+    uint8_t radioAddress_upper;
+    uint32_t radioAddress_lower;
+    /* Simple modulo 256 checksum */
+    uint8_t cksum;
+} __attribute__((__packed__));
+
+
+// Set version 1 as current version
+typedef struct configblock_v1_s configblock_t;
 
 #endif /* CONFIG_H_ */

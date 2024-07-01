@@ -258,12 +258,8 @@ void velocityController(float* thrust, attitude_t *attitude, const Axis3f* setpo
   float thrustRaw = runPid(state->velocity.z, &this.pidVZ, setpoint_velocity->z, DT);
   // Scale the thrust and add feed forward term
   *thrust = thrustRaw*thrustScale + this.thrustBase;
-  // Check for minimum thrust
-  if (*thrust < this.thrustMin) {
-    *thrust = this.thrustMin;
-  }
-    // saturate
-  *thrust = constrain(*thrust, 0, UINT16_MAX);
+  // check for out of range (< minimum thrust or > UINT16_MAX)
+  *thrust = constrain(*thrust, this.thrustMin, UINT16_MAX);
 }
 
 void positionControllerResetAllPID()

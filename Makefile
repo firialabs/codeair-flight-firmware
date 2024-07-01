@@ -40,7 +40,13 @@ LINKER_DIR = $(srctree)/tools/make/F405/linker
 LDFLAGS += --specs=nosys.specs --specs=nano.specs $(PROCESSOR)
 image_LDFLAGS += -Wl,-Map=$(PROG).map,--cref,--gc-sections,--undefined=uxTopUsedPriority
 image_LDFLAGS += -L$(srctree)/tools/make/F405/linker
+
+CLOAD ?= 0
+ifeq ($(CLOAD), 1)
 image_LDFLAGS += -T $(LINKER_DIR)/FLASH_CLOAD.ld
+else
+image_LDFLAGS += -T $(LINKER_DIR)/FLASH.ld
+endif
 
 INCLUDES += -I$(srctree)/vendor/CMSIS/CMSIS/Core/Include -I$(srctree)/vendor/CMSIS/CMSIS/DSP/Include
 INCLUDES += -I$(srctree)/vendor/libdw1000/inc
@@ -55,6 +61,7 @@ INCLUDES += -I$(srctree)/src/modules/interface -I$(srctree)/src/modules/interfac
 INCLUDES += -I$(srctree)/src/modules/interface/cpx -I$(srctree)/src/modules/interface/p2pDTR -I$(srctree)/src/modules/interface/controller  -I$(srctree)/src/modules/interface/estimator
 INCLUDES += -I$(srctree)/src/utils/interface -I$(srctree)/src/utils/interface/kve -I$(srctree)/src/utils/interface/lighthouse -I$(srctree)/src/utils/interface/tdoa
 INCLUDES += -I$(LIB)/FatFS
+INCLUDES += -I$(LIB)/nvs
 INCLUDES += -I$(LIB)/CMSIS/STM32F4xx/Include
 INCLUDES += -I$(LIB)/STM32_USB_Device_Library/Core/inc
 INCLUDES += -I$(LIB)/STM32_USB_OTG_Driver/inc
@@ -107,6 +114,10 @@ ifeq ($(CONFIG_PLATFORM_FLAPPER),y)
 PLATFORM = flapper
 endif
 
+ifeq ($(CONFIG_PLATFORM_CODEAIR),y)
+PLATFORM = codeair
+endif
+
 
 PLATFORM  ?= cf2
 PROG ?= $(PLATFORM)
@@ -130,7 +141,7 @@ size:
 	@$(PYTHON) $(srctree)/tools/make/size.py $(SIZE) $(PROG).elf $(MEM_SIZE_FLASH_K) $(MEM_SIZE_RAM_K) $(MEM_SIZE_CCM_K)
 
 # Radio bootloader
-CLOAD ?= 1
+CLOAD ?= 0
 cload:
 ifeq ($(CLOAD), 1)
 	$(CLOAD_SCRIPT) $(CLOAD_CMDS) flash $(CLOAD_ARGS) $(PROG).bin stm32-fw

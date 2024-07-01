@@ -28,14 +28,28 @@
 #include <stdbool.h>
 #include "eprintf.h"
 #include "autoconf.h"
-
+#include "platform.h"
 #define UART2_DATA_TIMEOUT_MS    1000
 #define UART2_DATA_TIMEOUT_TICKS (UART2_DATA_TIMEOUT_MS / portTICK_RATE_MS)
 
+//Firia Labs: use defines in CODEAIR platform, if available. Allow different ports for RX/TX
+#ifndef CONFIG_PLATFORM_CODEAIR
 #define UART2_TYPE             USART2
 #define UART2_PERIF            RCC_APB1Periph_USART2
 #define ENABLE_UART2_RCC       RCC_APB1PeriphClockCmd
 #define UART2_IRQ              USART2_IRQn
+
+#define UART2_GPIO_RX_PORT     GPIOA
+#define UART2_GPIO_RX_PERIF    RCC_AHB1Periph_GPIOA
+#define UART2_GPIO_RX_PIN      GPIO_Pin_3
+#define UART2_GPIO_AF_RX_PIN   GPIO_PinSource3
+
+#define UART2_GPIO_TX_PORT     GPIOA
+#define UART2_GPIO_TX_PERIF    RCC_AHB1Periph_GPIOA
+#define UART2_GPIO_TX_PIN      GPIO_Pin_2
+#define UART2_GPIO_AF_TX_PIN   GPIO_PinSource2
+
+#define UART2_GPIO_AF          GPIO_AF_USART2
 
 #define UART2_DMA_BUFFER_SIZE 128
 #define UART2_DMA_IRQ           DMA1_Stream6_IRQn
@@ -43,15 +57,7 @@
 #define UART2_DMA_STREAM        DMA1_Stream6
 #define UART2_DMA_CH            DMA_Channel_4
 #define UART2_DMA_FLAG_TCIF     DMA_FLAG_TCIF6
-
-#define UART2_GPIO_PERIF       RCC_AHB1Periph_GPIOA
-#define UART2_GPIO_PORT        GPIOA
-#define UART2_GPIO_TX_PIN      GPIO_Pin_2
-#define UART2_GPIO_RX_PIN      GPIO_Pin_3
-#define UART2_GPIO_AF_TX_PIN   GPIO_PinSource2
-#define UART2_GPIO_AF_RX_PIN   GPIO_PinSource3
-#define UART2_GPIO_AF_TX       GPIO_AF_USART2
-#define UART2_GPIO_AF_RX       GPIO_AF_USART2
+#endif
 
 #define UART2_RX_QUEUE_LENGTH 128
 

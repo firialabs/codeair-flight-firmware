@@ -41,6 +41,10 @@
   #include "sensors_bmi088_bmp3xx.h"
 #endif
 
+#ifdef CONFIG_SENSORS_CODEAIR
+  #include "sensors_codeair.h"
+#endif
+
 #ifdef CONFIG_SENSORS_MPU9250_LPS25H
   #include "sensors_mpu9250_lps25h.h"
 #endif
@@ -72,6 +76,23 @@ static void nullFunction(void) {}
 #pragma GCC diagnostic pop
 
 static const sensorsImplementation_t sensorImplementations[SensorImplementation_COUNT] = {
+#ifdef CONFIG_SENSORS_CODEAIR
+        {
+                .implements = SensorImplementation_CodeAIR,
+                .init = sensorsBmi088Bmp3xxInit_I2C,
+                .test = sensorsBmi088Bmp3xxTest,
+                .areCalibrated = sensorsBmi088Bmp3xxAreCalibrated,
+                .manufacturingTest = sensorsBmi088Bmp3xxManufacturingTest,
+                .acquire = sensorsBmi088Bmp3xxAcquire,
+                .waitDataReady = sensorsBmi088Bmp3xxWaitDataReady,
+                .readGyro = sensorsBmi088Bmp3xxReadGyro,
+                .readAcc = sensorsBmi088Bmp3xxReadAcc,
+                .readMag = sensorsBmi088Bmp3xxReadMag,
+                .readBaro = sensorsBmi088Bmp3xxReadBaro,
+                .setAccMode = sensorsBmi088Bmp3xxSetAccMode,
+                .dataAvailableCallback = sensorsBmi088Bmp3xxDataAvailableCallback,
+        },
+#endif
 #ifdef CONFIG_SENSORS_BMI088_BMP3XX
   {
     .implements = SensorImplementation_bmi088_bmp3xx,
@@ -207,16 +228,16 @@ void sensorsSetAccMode(accModes accMode) {
 
 void sensorsSuspend()
 {
-  NVIC_DisableIRQ(EXTI15_10_IRQn);
+  NVIC_DisableIRQ(BMI088_INT_GYR_EXTI_IRQ);
 }
 
 void sensorsResume()
 {
-  NVIC_EnableIRQ(EXTI15_10_IRQn);
+  NVIC_EnableIRQ(BMI088_INT_GYR_EXTI_IRQ);
 
 }
 
-void __attribute__((used)) EXTI14_Callback(void) {
+void __attribute__((used)) BMI088_INT_GYR_EXTI_IRQ_CALLBACK(void) {
   activeImplementation->dataAvailableCallback();
 }
 

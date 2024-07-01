@@ -138,66 +138,91 @@
 
 #define NBR_OF_MOTORS 4
 // Motors IDs define
-#define MOTOR_M1  0
-#define MOTOR_M2  1
-#define MOTOR_M3  2
-#define MOTOR_M4  3
+// todo: this appears to be the only location that determines physical location of motors
+// firia remapped for our numbering scheme:
+#define MOTOR_M1  1 // cf's front-right, CodeAIR M2
+#define MOTOR_M2  3 // cf's back-right, CodeAIR M4
+#define MOTOR_M3  2 // cf's back-left, CodeAIR M3
+#define MOTOR_M4  0 // cf's front-left, CodeAIR M1
 
 // Test defines
 #define MOTORS_TEST_RATIO         (uint16_t)(0.2*(1<<16))
 #define MOTORS_TEST_ON_TIME_MS    50
-#define MOTORS_TEST_DELAY_TIME_MS 150
+#define MOTORS_TEST_DELAY_TIME_MS 50
 
 // Sound defines
-#define C4    262
-#define DES4  277
-#define D4    294
-#define ES4   311
-#define E4    330
-#define F4    349
-#define GES4  370
-#define G4    392
-#define AS4   415
-#define A4    440
-#define B4    466
-#define H4    493
-#define C5    523
-#define DES5  554
-#define D5    587
-#define ES5   622
-#define E5    659
-#define F5    698
-#define GES5  740
-#define G5    783
-#define AS5   830
-#define A5    880
-#define B5    932
-#define H5    987
-#define C6    1046
-#define DES6  1108
-#define D6    1174
-#define ES6   1244
-#define E6    1318
-#define F6    1396
-#define GES6  1479
-#define G6    1567
-#define AS6   1661
-#define A6    1760
-#define B6    1864
-#define H6    1975
-#define C7    2093
-#define DES7  2217
-#define D7    2349
-#define ES7   2489
-#define E7    2637
-#define F7    2793
-#define GES7  2959
-#define G7    3135
-#define AS7   3322
-#define A7    3520
-#define H7    3729
-#define B7    3951
-
+#define A3 220.00f
+#define AS3 233.08f
+#define BF3 (AS3)
+#define B3 246.94f
+#define C4 261.63f
+#define CS4 277.18f
+#define DF4 (CS4)
+#define D4 293.66f
+#define DS4 311.13f
+#define EF4 (DS4)
+#define E4 329.63f
+#define F4 349.23f
+#define FS4 369.99f
+#define GF4 (FS4)
+#define G4 392.00f
+#define GS4 415.30f
+#define AF4 (GS4)
+#define A4 440.00f
+#define AS4 466.16f
+#define BF4 (AS4)
+#define B4 493.88f
+#define C5 523.25f
+#define CS5 554.37f
+#define DF5 (CS5)
+#define D5 587.33f
+#define DS5 622.25f
+#define EF5 (DS5)
+#define E5 659.26f
+#define F5 698.46f
+#define FS5 739.99f
+#define GF5 (FS5)
+#define G5 783.99f
+#define GS5 830.61f
+#define AF5 (GS5)
+#define A5 880.00f
+#define AS5 932.33f
+#define BF5 (AS5)
+#define B5 987.77f
+#define C6 1046.50f
+#define CS6 1108.73f
+#define DF6 (CS6)
+#define D6 1174.66f
+#define DS6 1244.51f
+#define EF6 (DS6)
+#define E6 1318.51f
+#define F6 1396.91f
+#define FS6 1479.98f
+#define GF6 (FS6)
+#define G6 1567.98f
+#define GS6 1661.22f
+#define AF6 (GS6)
+#define A6 1760.00f
+#define AS6 1864.66f
+#define BF6 (AS6)
+#define B6 1975.53f
+#define C7 2093.00f
+#define CS7 2217.46f
+#define DF7 (CS7)
+#define D7 2349.32f
+#define DS7 2489.02f
+#define EF7 (DS7)
+#define E7 2637.02f
+#define F7 2793.83f
+#define FS7 2959.96f
+#define GF7 (FS7)
+#define G7 3135.96f
+#define GS7 3322.44f
+#define AF7 (GS7)
+#define A7 3520.00f
+#define AS7 3729.31f
+#define BF7 (AS7)
+#define B7 3951.07f
 // Sound duration defines
 #define EIGHTS 125
 #define QUAD 250
@@ -241,6 +266,36 @@ typedef struct
   void (*preloadConfig)(TIM_TypeDef* TIMx, uint16_t TIM_OCPreload);
 } MotorPerifDef;
 
+/**
+ * @brief Macro to define a MotorPerifDef for a brushed motor using
+ *        default PWM period and prescaler, push-pull, high polarity. (Firia Labs)
+ *
+ * @param port GPIO port letter
+ * @param pin GPIO pin number
+ * @param timer Timer number
+ * @param channel Timer channel number
+ */
+#define BRUSHED_MOTOR_DEF(port, pin, timer, channel) \
+    { \
+        .drvType       = BRUSHED, \
+        .gpioPerif     = RCC_AHB1Periph_GPIO##port, \
+        .gpioPort      = GPIO##port, \
+        .gpioPin       = GPIO_Pin_##pin, \
+        .gpioPinSource = GPIO_PinSource##pin, \
+        .gpioOType     = GPIO_OType_PP, \
+        .gpioAF        = GPIO_AF_TIM##timer, \
+        .timPerif      = RCC_APB1Periph_TIM##timer, \
+        .tim           = TIM##timer, \
+        .timPolarity   = TIM_OCPolarity_High, \
+        .timDbgStop    = DBGMCU_TIM##timer##_STOP, \
+        .timPeriod     = MOTORS_PWM_PERIOD, \
+        .timPrescaler  = MOTORS_PWM_PRESCALE, \
+        .setCompare    = TIM_SetCompare##channel, \
+        .getCompare    = TIM_GetCapture##channel, \
+        .ocInit        = TIM_OC##channel##Init, \
+        .preloadConfig = TIM_OC##channel##PreloadConfig, \
+    }
+
 typedef struct {
   uint16_t onPeriodMsec;
   uint16_t offPeriodMsec;
@@ -264,7 +319,7 @@ extern const MotorPerifDef* motorMapCF21Brushless[NBR_OF_MOTORS];
 /**
  * Test sound tones
  */
-extern const uint16_t testsound[NBR_OF_MOTORS];
+extern const float testsound[NBR_OF_MOTORS];
 /*** Public interface ***/
 
 /**
@@ -340,7 +395,7 @@ void motorsTestTask(void* params);
  *     motorsBeep(true, 1000, (uint16_t)(72000000L / frequency)/ 20);
  *     motorsBeep(false, 0, 0); *
  * */
-void motorsBeep(int id, bool enable, uint16_t frequency, uint16_t ratio);
+void motorsBeep(int id, bool enable, float frequency, float ratio);
 
 /**
  * Retrieve the health test settings of the given motor. This allows us to use

@@ -384,6 +384,20 @@ config DECK_MULTIRANGER
         to objects in the following 5 directions: front/back/left/right/up
         with mm precision up to 4 meters.
 
+config DECK_AIRRANGER
+    bool "Support the forward and up range sensors on codeair"
+    default n
+    help
+        The CodeAIR Ranger "deck" is the CodeAIR's built-in front, up, and down range sensors.
+        The CodeAIR has no OW detection, so airRanger must be force loaded.
+
+config DECK_AIRFLOW
+    bool "Support the down range sensor and flow sensor on codeair"
+    default n
+    help
+        The CodeAIR Flow "deck" is the CodeAIR's built-in down flow sensor.
+        The CodeAIR has no OW detection, so airFlow must be force loaded.
+
 config DECK_OA
     bool "Support the Obstacle avoidance deck (obsolete)"
     default y

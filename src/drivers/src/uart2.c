@@ -111,25 +111,26 @@ void uart2Init(const uint32_t baudrate)
   xSemaphoreGive(uartBusy); // but we give it because the uart isn't busy at initialization
 
   /* Enable GPIO and USART clock */
-  RCC_AHB1PeriphClockCmd(UART2_GPIO_PERIF, ENABLE);
+  RCC_AHB1PeriphClockCmd(UART2_GPIO_RX_PERIF, ENABLE);
+  RCC_AHB1PeriphClockCmd(UART2_GPIO_TX_PERIF, ENABLE);
   ENABLE_UART2_RCC(UART2_PERIF, ENABLE);
 
   /* Configure USART Rx as input floating */
   GPIO_InitStructure.GPIO_Pin   = UART2_GPIO_RX_PIN;
   GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_AF;
   GPIO_InitStructure.GPIO_PuPd = GPIO_PuPd_UP;
-  GPIO_Init(UART2_GPIO_PORT, &GPIO_InitStructure);
+  GPIO_Init(UART2_GPIO_RX_PORT, &GPIO_InitStructure);
 
   /* Configure USART Tx as alternate function */
   GPIO_InitStructure.GPIO_Pin   = UART2_GPIO_TX_PIN;
   GPIO_InitStructure.GPIO_Speed = GPIO_Speed_25MHz;
   GPIO_InitStructure.GPIO_OType = GPIO_OType_PP;
   GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_AF;
-  GPIO_Init(UART2_GPIO_PORT, &GPIO_InitStructure);
+  GPIO_Init(UART2_GPIO_TX_PORT, &GPIO_InitStructure);
 
   //Map uart to alternate functions
-  GPIO_PinAFConfig(UART2_GPIO_PORT, UART2_GPIO_AF_TX_PIN, UART2_GPIO_AF_TX);
-  GPIO_PinAFConfig(UART2_GPIO_PORT, UART2_GPIO_AF_RX_PIN, UART2_GPIO_AF_RX);
+  GPIO_PinAFConfig(UART2_GPIO_RX_PORT, UART2_GPIO_AF_TX_PIN, UART2_GPIO_AF);
+  GPIO_PinAFConfig(UART2_GPIO_TX_PORT, UART2_GPIO_AF_RX_PIN, UART2_GPIO_AF);
 
   USART_InitStructure.USART_BaudRate            = baudrate;
   USART_InitStructure.USART_Mode                = USART_Mode_Rx | USART_Mode_Tx;
@@ -293,7 +294,7 @@ void __attribute__((used)) DMA1_Stream6_IRQHandler(void)
 }
 #endif
 
-void __attribute__((used)) USART2_IRQHandler(void)
+void __attribute__((used)) UART2_IRQHANDLER(void)
 {
 
   uint32_t status = UART2_TYPE->SR;

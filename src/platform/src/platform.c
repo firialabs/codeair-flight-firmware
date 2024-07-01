@@ -77,6 +77,7 @@ int platformInitConfiguration(const platformConfig_t* configs, const int nrOfCon
   platformGetDeviceTypeString(deviceTypeString);
   platformParseDeviceTypeString(deviceTypeString, deviceType);
 #else
+#pragma message "DEVICE_TYPE_STRING_FORCE is set, using it as device type"
   #define xstr(s) str(s)
   #define str(s) #s
 

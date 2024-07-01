@@ -33,22 +33,6 @@
 #include "configblock.h"
 #include "debug.h"
 
-/* Internal format of the config block */
-#define MAGIC 0x43427830
-#define VERSION 0
-struct configblock_s {
-  /* header */
-  uint32_t magic;
-  uint8_t  version;
-  /* Content */
-  uint8_t radioChannel;
-  uint8_t radioSpeed;
-  float calibPitch;
-  float calibRoll;
-  /* Simple modulo 256 checksum */
-  uint8_t cksum;
-} __attribute__((__packed__));
-
 static struct configblock_s *configblock;
 
 static bool cb_ok=false;

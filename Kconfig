@@ -83,7 +83,15 @@ config PLATFORM_FLAPPER
     select SENSORS_BMI088_BMP3XX
     select SENSORS_BMI088_SPI
 
+config PLATFORM_CODEAIR
+    bool "Build for Codeair"
+    select SENSORS_CODEAIR
+    select DECK_AIRFLOW
+    select DECK_AIRRANGER
 endchoice
+
+source "src/drivers/src/Kconfig"
+
 
 config BOLT11_BRUSHED
     bool "Bolt 1.1: Use brushed motor driver (HW mod required)"
@@ -125,8 +133,8 @@ config SENSORS_MPU9250_LPS25H
     bool "Support for mpu9250 and lps25h sensors"
     default n
     help
-        Include support for the Bosch bmi088 inertial and bmp3xx
-        barometric sensors
+        Include support for the InvenSense mpu9250 inertial and
+        STMicroelectronics lps25h barometric sensors
 
 config SENSORS_BMI088_BMP3XX
     bool "Support for bmi088 and bmp3xx sensors"
@@ -135,6 +143,14 @@ config SENSORS_BMI088_BMP3XX
     help
         Include support for the Bosch bmi088 inertial and bmp3xx
         barometric sensors
+
+config SENSORS_CODEAIR
+    bool "Support for bmi088, bmp3xx and qmc5883l sensors"
+    default n
+    select SENSORS_BMI088_I2C
+    help
+        Include support for the Bosch bmi088 inertial, bmp3xx
+        barometric and QST qmc5883l magnetometer sensors on CodeAIR
 
 config SENSORS_BOSCH
     bool "Include Bosch sensors"
@@ -154,7 +170,7 @@ config SENSORS_BMI088_SPI
 
 config SENSORS_BMI088_I2C
     bool "Support for I2C communincation with the bmi088 sensor"
-    depends on SENSORS_BMI088_BMP3XX
+    depends on SENSORS_BMI088_BMP3XX || SENSORS_CODEAIR
     default n
     help
         Include support using I2C with the Bosch bmi088 inertial sensor

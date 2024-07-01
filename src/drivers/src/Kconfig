@@ -1,0 +1,78 @@
+config USER_DEFINED_SENSORS_I2C
+    bool
+    default n
+    help
+        Enable this option to manually configure the I2C port and pins for the sensors.
+
+menu "I2C Configuration"
+    visible if USER_DEFINED_SENSORS_I2C
+
+choice
+    prompt "Sensor I2C Port"
+    default CONFIG_SENSORS_I2C_PORT_USER_I2C3
+
+config SENSORS_I2C_PORT_USER_I2C1
+    bool "I2C1"
+config SENSORS_I2C_PORT_USER_I2C2
+    bool "I2C2"
+config SENSORS_I2C_PORT_USER_I2C3
+    bool "I2C3"
+
+endchoice
+
+config SENSORS_I2C_PORT_I2C1
+    bool
+    default y if SENSORS_I2C_PORT_USER_I2C1
+
+config SENSORS_I2C_PORT_I2C2
+    bool
+    default y if SENSORS_I2C_PORT_USER_I2C2
+
+config SENSORS_I2C_PORT_I2C3
+    bool
+    default y if SENSORS_I2C_PORT_USER_I2C3
+    default y if !SENSORS_I2C_PORT_USER_I2C1 && !SENSORS_I2C_PORT_USER_I2C2 && !SENSORS_I2C_PORT_USER_I2C3 && \
+                 !SENSORS_I2C_PORT_I2C1 && !SENSORS_I2C_PORT_I2C2
+
+choice
+    prompt "I2C1 SCL Pin"
+    depends on SENSORS_I2C_PORT_I2C1
+    default CONFIG_SENSORS_I2C1_SCL_PIN_B6
+
+config SENSORS_I2C1_SCL_PIN_USER_B6
+    bool "B6"
+config SENSORS_I2C1_SCL_PIN_USER_B8
+    bool "B8"
+endchoice
+
+choice
+    prompt "I2C1 SDA Pin"
+    depends on SENSORS_I2C_PORT_I2C1
+    default CONFIG_SENSORS_I2C1_SDA_PIN_B7
+
+config SENSORS_I2C1_SDA_PIN_USER_B7
+    bool "B7"
+config SENSORS_I2C1_SDA_PIN_USER_B9
+    bool "B9"
+endchoice
+
+config SENSORS_I2C1_SCL_PIN_B6
+    bool
+    default y if SENSORS_I2C_PORT_I2C1 && SENSORS_I2C1_SCL_PIN_USER_B6
+    default y if SENSORS_I2C_PORT_I2C1 && !SENSORS_I2C1_SCL_PIN_USER_B6 && !SENSORS_I2C1_SCL_PIN_USER_B8
+
+config SENSORS_I2C1_SCL_PIN_B8
+    bool
+    default y if SENSORS_I2C_PORT_I2C1 && SENSORS_I2C1_SCL_PIN_USER_B8
+
+config SENSORS_I2C1_SDA_PIN_B7
+    bool
+    default y if SENSORS_I2C_PORT_I2C1 && SENSORS_I2C1_SDA_PIN_USER_B7
+    default y if SENSORS_I2C_PORT_I2C1 && !SENSORS_I2C1_SDA_PIN_USER_B7 && !SENSORS_I2C1_SDA_PIN_USER_B9
+
+config SENSORS_I2C1_SDA_PIN_B9
+    bool
+    default y if SENSORS_I2C_PORT_I2C1 && SENSORS_I2C1_SDA_PIN_USER_B9
+
+endmenu
+

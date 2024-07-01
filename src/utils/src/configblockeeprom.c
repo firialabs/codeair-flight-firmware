@@ -36,46 +36,6 @@
 #include "configblock.h"
 #include "eeprom.h"
 
-
-/* Internal format of the config block */
-#define MAGIC 0x43427830
-#define VERSION 1
-#define HEADER_SIZE_BYTES 5 // magic + version
-#define OVERHEAD_SIZE_BYTES (HEADER_SIZE_BYTES + 1) // + cksum
-
-// Old versions
-struct configblock_v0_s {
-  /* header */
-  uint32_t magic;
-  uint8_t  version;
-  /* Content */
-  uint8_t radioChannel;
-  uint8_t radioSpeed;
-  float calibPitch;
-  float calibRoll;
-  /* Simple modulo 256 checksum */
-  uint8_t cksum;
-} __attribute__((__packed__));
-
-// Current version
-struct configblock_v1_s {
-  /* header */
-  uint32_t magic;
-  uint8_t  version;
-  /* Content */
-  uint8_t radioChannel;
-  uint8_t radioSpeed;
-  float calibPitch;
-  float calibRoll;
-  uint8_t radioAddress_upper;
-  uint32_t radioAddress_lower;
-  /* Simple modulo 256 checksum */
-  uint8_t cksum;
-} __attribute__((__packed__));
-
-// Set version 1 as current version
-typedef struct configblock_v1_s configblock_t;
-
 static configblock_t configblock;
 static configblock_t configblockDefault =
 {

@@ -28,30 +28,37 @@
 
 #include <stdbool.h>
 #include "eprintf.h"
+#include "platform.h"
 
 #define UART1_BAUDRATE           9600
 #define UART1_DATA_TIMEOUT_MS    1000
 #define UART1_DATA_TIMEOUT_TICKS (UART1_DATA_TIMEOUT_MS / portTICK_RATE_MS)
 
+//Firia Labs: move defines to platform for CodeAIR, and allow different gpio ports for RX/TX
+#ifndef CONFIG_PLATFORM_CODEAIR
 #define UART1_TYPE             USART3
 #define UART1_PERIF            RCC_APB1Periph_USART3
 #define ENABLE_UART1_RCC       RCC_APB1PeriphClockCmd
 #define UART1_IRQ              USART3_IRQn
 
+#define UART1_GPIO_RX_PORT     GPIOC
+#define UART1_GPIO_RX_PERIF    RCC_AHB1Periph_GPIOC
+#define UART1_GPIO_RX_PIN      GPIO_Pin_11
+#define UART1_GPIO_AF_RX_PIN   GPIO_PinSource11
+
+#define UART1_GPIO_TX_PORT     GPIOC
+#define UART1_GPIO_TX_PERIF    RCC_AHB1Periph_GPIOC
+#define UART1_GPIO_TX_PIN      GPIO_Pin_10
+#define UART1_GPIO_AF_TX_PIN   GPIO_PinSource10
+
+#define UART1_GPIO_AF          GPIO_AF_USART3
+
 #define UART1_DMA_IRQ          DMA1_Stream3_IRQn
-#define UART1_DMA_IT_TC        DMA_IT_TC4
 #define UART1_DMA_STREAM       DMA1_Stream3
 #define UART1_DMA_CH           DMA_Channel_4
 #define UART1_DMA_FLAG_TCIF    DMA_FLAG_TCIF3
+#endif
 
-#define UART1_GPIO_PERIF       RCC_AHB1Periph_GPIOC
-#define UART1_GPIO_PORT        GPIOC
-#define UART1_GPIO_TX_PIN      GPIO_Pin_10
-#define UART1_GPIO_RX_PIN      GPIO_Pin_11
-#define UART1_GPIO_AF_TX_PIN   GPIO_PinSource10
-#define UART1_GPIO_AF_RX_PIN   GPIO_PinSource11
-#define UART1_GPIO_AF_TX       GPIO_AF_USART3
-#define UART1_GPIO_AF_RX       GPIO_AF_USART3
 
 typedef enum {
     uart1ParityNone, uart1ParityEven, uart1ParityOdd

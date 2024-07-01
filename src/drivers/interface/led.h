@@ -33,6 +33,8 @@
 #define LED_POL_NEG 1
 
 //Hardware configuration
+#include "platform.h"
+#ifndef CONFIG_PLATFORM_CODEAIR //Firia Labs: use platform defaults for CodeAIR
 #define LED_GPIO_PERIF   (RCC_AHB1Periph_GPIOC | RCC_AHB1Periph_GPIOD)
 #define LED_GPIO_PORT_BLUE  GPIOD
 #define LED_GPIO_BLUE_L  GPIO_Pin_2
@@ -46,6 +48,7 @@
 #define LED_POL_GREEN_R  LED_POL_NEG
 #define LED_GPIO_RED_R   GPIO_Pin_3
 #define LED_POL_RED_R    LED_POL_NEG
+#endif
 
 #define LINK_LED         LED_GREEN_L
 #define CHG_LED          LED_BLUE_L
