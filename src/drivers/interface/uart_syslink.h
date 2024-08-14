@@ -31,12 +31,11 @@
 #include "crtp.h"
 #include "eprintf.h"
 #include "syslink.h"
+#include "platform.h"
 
 //Firia Labs: for our CodeAIR platform, use defines in the platform file
 //other platforms all use the standard crazyflie pinout and peripheral mapping
-#ifdef CONFIG_PLATFORM_CODEAIR
-#include "platform.h"
-#else
+#if !defined(CONFIG_PLATFORM_CODEAIR) && !defined(CONFIG_PLATFORM_CODEAIR_B)
 #define UARTSLK_TYPE             USART6
 #define UARTSLK_PERIF            RCC_APB2Periph_USART6
 #define ENABLE_UARTSLK_RCC       RCC_APB2PeriphClockCmd

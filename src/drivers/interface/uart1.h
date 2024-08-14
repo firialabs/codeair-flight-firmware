@@ -35,7 +35,7 @@
 #define UART1_DATA_TIMEOUT_TICKS (UART1_DATA_TIMEOUT_MS / portTICK_RATE_MS)
 
 //Firia Labs: move defines to platform for CodeAIR, and allow different gpio ports for RX/TX
-#ifndef CONFIG_PLATFORM_CODEAIR
+#if !defined(CONFIG_PLATFORM_CODEAIR) && !defined(CONFIG_PLATFORM_CODEAIR_B)
 #define UART1_TYPE             USART3
 #define UART1_PERIF            RCC_APB1Periph_USART3
 #define ENABLE_UART1_RCC       RCC_APB1PeriphClockCmd

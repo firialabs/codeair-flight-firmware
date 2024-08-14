@@ -33,7 +33,7 @@
 #define UART2_DATA_TIMEOUT_TICKS (UART2_DATA_TIMEOUT_MS / portTICK_RATE_MS)
 
 //Firia Labs: use defines in CODEAIR platform, if available. Allow different ports for RX/TX
-#ifndef CONFIG_PLATFORM_CODEAIR
+#if !defined(CONFIG_PLATFORM_CODEAIR) && !defined(CONFIG_PLATFORM_CODEAIR_B)
 #define UART2_TYPE             USART2
 #define UART2_PERIF            RCC_APB1Periph_USART2
 #define ENABLE_UART2_RCC       RCC_APB1PeriphClockCmd

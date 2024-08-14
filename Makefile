@@ -118,6 +118,9 @@ ifeq ($(CONFIG_PLATFORM_CODEAIR),y)
 PLATFORM = codeair
 endif
 
+ifeq ($(CONFIG_PLATFORM_CODEAIR_B),y)
+PLATFORM = codeair_b
+endif
 
 PLATFORM  ?= cf2
 PROG ?= $(PLATFORM)

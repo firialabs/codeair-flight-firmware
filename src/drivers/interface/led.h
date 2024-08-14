@@ -34,7 +34,8 @@
 
 //Hardware configuration
 #include "platform.h"
-#ifndef CONFIG_PLATFORM_CODEAIR //Firia Labs: use platform defaults for CodeAIR
+//Firia Labs: use platform defaults for CodeAIR
+#if !defined(CONFIG_PLATFORM_CODEAIR) && !defined(CONFIG_PLATFORM_CODEAIR_B)
 #define LED_GPIO_PERIF   (RCC_AHB1Periph_GPIOC | RCC_AHB1Periph_GPIOD)
 #define LED_GPIO_PORT_BLUE  GPIOD
 #define LED_GPIO_BLUE_L  GPIO_Pin_2

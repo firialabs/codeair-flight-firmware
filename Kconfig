@@ -88,6 +88,12 @@ config PLATFORM_CODEAIR
     select SENSORS_CODEAIR
     select DECK_AIRFLOW
     select DECK_AIRRANGER
+
+config PLATFORM_CODEAIR_B
+    bool "Build for Codeair Rev B"
+    select SENSORS_CODEAIR
+    select DECK_AIRFLOW
+    select DECK_AIRRANGER
 endchoice
 
 source "src/drivers/src/Kconfig"

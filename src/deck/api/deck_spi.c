@@ -39,7 +39,7 @@
 #include "nvicconf.h"
 
 //Firia Labs: pull SPI configuration from platform
-#ifndef CONFIG_PLATFORM_CODEAIR
+#if !defined(CONFIG_PLATFORM_CODEAIR) && !defined(CONFIG_PLATFORM_CODEAIR_B)
 #define SPI                     SPI1
 #define SPI_CLK                 RCC_APB2Periph_SPI1
 #define SPI_CLK_INIT            RCC_APB2PeriphClockCmd

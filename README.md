@@ -36,3 +36,9 @@ To run the tests please have a look at the [unit test documentation](https://www
 ## License
 
 The code is licensed under LGPL-3.0
+
+## Firia Labs Building for CodeAIR
+
+* `make codeair_defconfig` or `make codeair_b_defconfig`
+* Make any configuration changes you want (such as debug build) with `make menuconfig` or `make nconfig`
+* Build with `make -j12`
