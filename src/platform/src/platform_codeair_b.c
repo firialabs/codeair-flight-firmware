@@ -59,7 +59,7 @@ static platformConfig_t configs[] = {
 #ifdef CONFIG_SENSORS_CODEAIR
     {
             .deviceType = "CA11",
-            .deviceTypeName = "CodeAIR 1.1",
+            .deviceTypeName = "CodeAIR 1.1.1",
             .sensorImplementation = SensorImplementation_CodeAIR,
             .physicalLayoutAntennasAreClose = false,
             .motorMap = motorMapCodeAIR,

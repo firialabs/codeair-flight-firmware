@@ -164,7 +164,7 @@ config SENSORS_BOSCH
 
 config SENSORS_IGNORE_BAROMETER_FAIL
     bool "Ignore failure from barometer"
-    depends on SENSORS_BMI088_BMP3XX
+    depends on SENSORS_BMI088_BMP3XX || SENSORS_CODEAIR
     default n
 
 config SENSORS_BMI088_SPI
