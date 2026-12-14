@@ -1,44 +1,86 @@
-# Crazyflie Firmware  [![CI](https://github.com/bitcraze/crazyflie-firmware/workflows/CI/badge.svg)](https://github.com/bitcraze/crazyflie-firmware/actions?query=workflow%3ACI)
+# CodeAIR flight firmware
 
-This project contains the source code for the firmware used in the Crazyflie range of platforms, including the Crazyflie 2.X and the Roadrunner.
+The firmware for the flight controller of [CodeAIR](https://firialabs.com), Firia Labs'
+educational drone. It is a fork of Bitcraze's
+[crazyflie-firmware](https://github.com/bitcraze/crazyflie-firmware), with Firia Labs' changes for
+CodeAIR's hardware on top, and it is licensed under the GNU General Public License, version 3.
 
-### Crazyflie 1.0 support
+CodeAIR has two processors. An ESP32-S3 runs CircuitPython and the student's programs; an
+STM32F405 flight controller runs this firmware and flies the drone. The CodeAIR firmware image
+that BitsWorkbench and CodeSpace write to the drone is the ESP32-S3's, and it carries a build of
+this firmware inside it. When the drone starts, it checks the flight controller's version and,
+if it differs, writes the copy it carries.
 
-The 2017.06 release was the last release with Crazyflie 1.0 support. If you want
-to play with the Crazyflie 1.0 and modify the code, please clone this repo and
-branch off from the 2017.06 tag.
+This repository is the complete corresponding source for the flight controller firmware in every
+CodeAIR firmware image Firia Labs has published.
 
-## Building and Flashing
-See the [building and flashing instructions](https://github.com/bitcraze/crazyflie-firmware/blob/master/docs/building-and-flashing/build.md) in the github docs folder.
+## Releases
 
+| Tag | Reports itself as | In the CodeAIR firmware images |
+|---|---|---|
+| `CodeAIR-1.1.1` (branch `codeair-1.1.1`) | `CodeAIR 1.1.1` | November 4, 2026 and later (`codeair_11042026.bin`, `codeair_11122026.bin`, `codeair_12092026.bin`) |
+| `CodeAIR-1.1` | `CodeAIR 1.1` | September 29, 2024 to July 4, 2026 |
 
-## Official Documentation
+## What Firia Labs changed
 
-Check out the [Bitcraze crazyflie-firmware documentation](https://www.bitcraze.io/documentation/repository/crazyflie-firmware/master/) on our website.
+Everything is in three commits on top of Bitcraze's commit
+[`d9ee34a7`](https://github.com/bitcraze/crazyflie-firmware/commit/d9ee34a78cecf2eaf8b05e0b54487cff0c7b4590)
+(the 2023.11 release plus later fixes on Bitcraze's master):
 
-## Generated documentation
+1. **Add the CodeAIR platform**: CodeAIR's pinout for the motors, I2C, SPI, UARTs and
+   interrupts (syslink, the link to the ESP32-S3, on UART3); a CodeAIR sensor implementation for
+   the BMI088 and BMP390; the built-in optical flow (PMW3901) and ranging (VL53L1X) sensors as
+   two decks, airFlow and airRanger; parameter storage in flash through Zephyr's NVS library
+   (in `src/lib/nvs`, Apache-2.0); and a build that starts at the beginning of flash with no
+   Crazyflie bootloader.
+2. **CodeAIR 1.1**: the production board revision, with motor 1 on PB8.
+3. **CodeAIR 1.1.1**: the flight controller no longer fails its self-test on boards without the
+   BMP390 pressure sensor.
 
-The easiest way to generate the API documentation is to use the [toolbelt](https://github.com/bitcraze/toolbelt)
+The Crazyflie 2 targets still build, but this fork is maintained for CodeAIR only.
 
-```tb build-docs```
+## Build it
 
-and to view it in a web page
+The released builds were made with Ubuntu 22.04's `gcc-arm-none-eabi` (GCC 10.3.1, package
+`15:10.3-2021.07-4`). Other compiler versions build working firmware that differs in its bytes.
 
-```tb docs```
+```bash
+git clone --recursive -b codeair-1.1.1 https://github.com/firialabs/codeair-flight-firmware.git
+cd codeair-flight-firmware
+make codeair_b_defconfig
+make -j8
+```
 
-## Contribute
-Go to the [contribute page](https://www.bitcraze.io/contribute/) on our website to learn more.
+The firmware is `build/codeair_b.bin`. More on building, flashing and debugging:
+[docs/building-and-flashing/build_codeair.md](docs/building-and-flashing/build_codeair.md).
 
-### Test code for contribution
+## Check it against a CodeAIR firmware image
 
-To run the tests please have a look at the [unit test documentation](https://www.bitcraze.io/documentation/repository/crazyflie-firmware/master/development/unit_testing/).
+`tools/codeair/codeair_image.py` takes the flight controller firmware out of a CodeAIR firmware
+image and compares it with your build, byte for byte:
+
+```bash
+python3 tools/codeair/codeair_image.py compare codeair_12092026.bin build/codeair_b.bin
+```
+
+The build stamps the git commit it was built from into the firmware (12 characters of the commit
+id and the same id as two numbers), with the branch name, the nearest tag and whether git saw
+uncommitted changes. The released binaries were built from Firia Labs' own repository before this
+one was published, so they carry that repository's commit ids: `69ccb22f1955` for 1.1.1 and
+`f5e7506ba281` for 1.1. Built from the branch `codeair-1.1.1` with the compiler above, your build
+of 1.1.1 differs from the released one in at most those 18 bytes of the version stamp and nowhere
+else. To check 1.1 the same way, build its tag from a branch named `develop` in a clone made with
+`--no-tags`, the way the original was built, so the branch and tag names in its stamp have the
+same length. The released 1.1 also has the stamp's "modified" flag set, one byte more.
 
 ## License
 
-The code is licensed under LGPL-3.0
+GNU General Public License, version 3 (`LICENSE.txt`). Each source file states its own notice;
+the NVS library in `src/lib/nvs` is under the Apache License 2.0, and the other libraries under
+`vendor/` and `src/lib/` keep their own licenses.
 
-## Firia Labs Building for CodeAIR
+Firia Labs and CodeAIR are trademarks of Firia Labs. Crazyflie and Bitcraze are trademarks of
+Bitcraze AB; this fork is not made or endorsed by Bitcraze. Bitcraze's own documentation for the
+firmware this fork is based on is at https://www.bitcraze.io/documentation/.
 
-* `make codeair_defconfig` or `make codeair_b_defconfig`
-* Make any configuration changes you want (such as debug build) with `make menuconfig` or `make nconfig`
-* Build with `make -j12`
+Questions about CodeAIR: support@firialabs.com.
